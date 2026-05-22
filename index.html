@@ -1,0 +1,1222 @@
+      
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Footprints - Science Adventure</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for Kids-friendly look -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght=500;700&display=swap" rel="stylesheet">
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+    }
+    .kids-title {
+      font-family: 'Fredoka One', cursive;
+    }
+    /* Bounce Animation for Buttons */
+    .bounce-hover:hover {
+      transform: translateY(-4px) scale(1.03);
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    /* Shake Animation for wrong answers */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%, 45%, 75% { transform: translateX(-12px); }
+      30%, 60%, 90% { transform: translateX(12px); }
+    }
+    .animate-shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    /* Red Flash Overlay */
+    .flash-red-active {
+      animation: redFlash 0.5s ease-in-out forwards;
+    }
+    @keyframes redFlash {
+      0% { background-color: rgba(239, 68, 68, 0.4); }
+      100% { background-color: rgba(239, 68, 68, 0); }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 min-h-screen flex flex-col justify-between text-slate-800 selection:bg-yellow-200 relative overflow-x-hidden">
+
+  <!-- Red flash overlay for errors -->
+  <div id="red-flash-overlay" class="fixed inset-0 pointer-events-none z-50 mix-blend-multiply transition-all duration-300"></div>
+
+  <!-- App Header -->
+  <header class="bg-white/80 backdrop-blur-md border-b-4 border-emerald-400 sticky top-0 z-30 shadow-sm transition-all">
+    <div class="max-width-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <!-- Logo and main title -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHome()">
+        <div class="bg-emerald-400 p-2 rounded-full shadow-md animate-bounce">
+          <!-- Footprints icon -->
+          <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-4 4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-4 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="kids-title text-3xl text-emerald-600 tracking-wider">Footprints</h1>
+          <p class="text-xs font-bold text-amber-600 tracking-widest uppercase -mt-1">Earth's Wonders Science Club</p>
+        </div>
+      </div>
+
+      <!-- Quick controls -->
+      <div class="flex items-center space-x-2">
+        <button onclick="testSpeech()" class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 border-2 border-amber-300 transition-all">
+          <span>🔊 Voice Test</span>
+        </button>
+        <button onclick="goToHome()" class="bg-sky-400 hover:bg-sky-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md hover:shadow-lg transition-all bounce-hover flex items-center gap-1">
+          🏠 Home
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main screens container -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- Screen 1: Home Dashboard -->
+    <div id="screen-home" class="space-y-8 animate-fade-in">
+      <!-- Hero Welcome Panel -->
+      <div class="bg-gradient-to-r from-emerald-400 to-teal-500 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between border-b-8 border-emerald-600">
+        <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
+          <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        </div>
+        
+        <div class="space-y-4 max-w-lg z-10 text-center md:text-left">
+          <span class="bg-yellow-400 text-slate-900 px-4 py-1.5 rounded-full text-sm font-black uppercase tracking-wider shadow-sm">Hello, Young Scientist! 👋</span>
+          <h2 class="kids-title text-4xl md:text-5xl leading-tight text-white drop-shadow-md">Let's explore rocks, soil, and fossils!</h2>
+          <p class="text-lg font-medium text-emerald-50">Learn wonderful things about our planet, practice your English, and earn your official diploma!</p>
+        </div>
+        
+        <div class="mt-6 md:mt-0 flex flex-col items-center">
+          <div class="w-48 h-48 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border-4 border-yellow-300 shadow-inner animate-pulse">
+            <svg class="w-32 h-32 text-yellow-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm3,12a1,1,0,0,1-1,1H10a1,1,0,0,1-1-1v-1a2,2,0,0,1,2-2h2a2,2,0,0,1,2,2Zm1.79-4.8a1,1,0,0,1-1.42.18,3.92,3.92,0,0,0-1-.53c-.39-.12-.79-.22-1.22-.25V5a1,1,0,0,1,2,0V6a2,2,0,0,0,1.38,1.9A1,1,0,0,1,16.79,9.2ZM9.63,8.45c0-.18.06-.35.12-.52A2,2,0,0,0,11,6V5a1,1,0,0,1,2,0V6.58A3.76,3.76,0,0,0,11.83,7a3.81,3.81,0,0,0-1,1.25A1,1,0,0,1,9.63,8.45Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explorer Name Input Panel on Home Page -->
+      <div class="bg-white rounded-3xl p-6 shadow-md border-4 border-emerald-300 max-w-xl mx-auto text-center space-y-4">
+        <span class="text-3xl">🎒</span>
+        <h3 class="kids-title text-2xl text-emerald-600">Register Your Explorer Name</h3>
+        <p class="text-slate-600 font-bold text-sm">Please type your name here and press Enter to start:</p>
+        <div class="relative max-w-md mx-auto">
+          <!-- NEW: Trigger startFlashcards() on pressing Enter key -->
+          <input type="text" id="explorer-name-field" oninput="updateExplorerName(this.value)" onkeydown="if(event.key === 'Enter') { event.preventDefault(); startFlashcards(); }" placeholder="Enter your name here..." class="w-full px-4 py-3 rounded-2xl border-2 border-emerald-300 focus:outline-none focus:ring-4 focus:ring-emerald-200 text-center text-xl font-bold text-emerald-800" />
+        </div>
+        <p class="text-xs text-slate-400 font-semibold">Your name will be automatically printed on your custom diploma!</p>
+      </div>
+
+      <!-- Action Card Choices Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Part 1 Card: Learn Flashcards -->
+        <div onclick="startFlashcards()" class="cursor-pointer bg-white rounded-3xl p-6 shadow-lg hover:shadow-2xl border-4 border-amber-400/50 hover:border-amber-400 transition-all duration-300 bounce-hover flex flex-col justify-between group animate-fade-in">
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="bg-amber-100 text-amber-700 font-extrabold text-sm px-4 py-1.5 rounded-full border border-amber-300">PART 1: LEARN 📚</span>
+              <span class="text-4xl group-hover:rotate-12 transition-transform">🎨</span>
+            </div>
+            <div class="bg-amber-50 rounded-2xl h-44 flex items-center justify-center overflow-hidden border border-amber-100 relative">
+              <svg class="w-28 h-28 text-amber-400 drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <h3 class="kids-title text-2xl text-amber-600">Magic Word Cards</h3>
+            <p class="text-slate-600 font-semibold">Swipe through <span id="deck-size-badge" class="bg-amber-200 px-2 py-0.5 rounded text-amber-800 font-black">15</span> beautifully colored science cards. Let's learn every single word!</p>
+          </div>
+          <div class="mt-6">
+            <button class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-3.5 rounded-2xl shadow-md border-b-4 border-amber-600 text-lg transition-all">Start Learning Now</button>
+          </div>
+        </div>
+
+        <!-- Part 2 Card: Quiz (Dynamically Locked) -->
+        <div id="quiz-dashboard-card" onclick="tryStartQuiz()" class="bg-white rounded-3xl p-6 shadow-lg border-4 transition-all duration-300 flex flex-col justify-between group relative overflow-hidden">
+          <!-- Dynamic overlay lock if cards are not fully explored -->
+          <div id="quiz-lock-overlay" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 z-10 transition-all duration-300">
+            <div class="bg-white p-4 rounded-full shadow-lg mb-3 animate-bounce">
+              <span class="text-5xl">🔒</span>
+            </div>
+            <h3 class="kids-title text-2xl text-yellow-300 drop-shadow-md">Quiz Locked</h3>
+            <p class="text-white text-sm font-bold max-w-xs mt-1">Please read all 15 vocabulary cards first to unlock the exam!</p>
+            <div class="mt-3 bg-yellow-400 text-slate-900 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-md">
+              Progress: <span id="quiz-lock-progress-text">0/15</span> Cards Studied
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex justify-between items-center">
+              <span class="bg-sky-100 text-sky-700 font-extrabold text-sm px-4 py-1.5 rounded-full border border-sky-300">PART 2: CHALLENGE 🏆</span>
+              <span class="text-4xl group-hover:rotate-12 transition-transform">🎓</span>
+            </div>
+            <div class="bg-sky-50 rounded-2xl h-44 flex items-center justify-center overflow-hidden border border-sky-100 relative">
+              <svg class="w-28 h-28 text-sky-400 drop-shadow-md" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.225a3.375 3.375 0 00-3.375-3.375V9.81m10.16 1.732a3 3 0 000-5.123v5.123zM3.84 11.536a3 3 0 010-5.123v5.123zM12 18.75a6 6 0 006-6v-1.5a6 6 0 00-12 0v1.5a6 6 0 006 6z" />
+              </svg>
+            </div>
+            <h3 class="kids-title text-2xl text-sky-600">The Science Quiz</h3>
+            <p class="text-slate-600 font-semibold">Take a <span id="quiz-size-badge" class="bg-sky-200 px-2 py-0.5 rounded text-sky-800 font-black">15</span> question test. Correct answers spawn sweet candy confetti and encouragement!</p>
+          </div>
+          <div class="mt-6">
+            <button class="w-full bg-sky-400 hover:bg-sky-500 text-white font-extrabold py-3.5 rounded-2xl shadow-md border-b-4 border-sky-600 text-lg transition-all">Take the Challenge</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- Screen 2: Flashcards (Part 1) -->
+    <div id="screen-flashcards" class="hidden space-y-6 animate-fade-in">
+      
+      <!-- Cartillas Navigation progress header -->
+      <div class="flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm gap-4 border-2 border-amber-300">
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-400 p-2.5 rounded-xl text-slate-800 font-black text-xl">
+            📚
+          </div>
+          <div>
+            <h3 class="kids-title text-xl text-amber-700">Vocabulary Flashcards</h3>
+            <p class="text-xs text-slate-500 font-bold">Discover every single term from the lessons!</p>
+          </div>
+        </div>
+        <!-- Progress Pills -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-amber-700 bg-amber-100 px-3 py-1 rounded-full" id="card-progress-text">Card 1 of 15</span>
+          <span class="text-xs text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full font-semibold animate-pulse">🔊 Auto-Voice active!</span>
+        </div>
+      </div>
+
+      <!-- Flashcards carousels -->
+      <div class="max-w-2xl mx-auto">
+        <!-- Main box display -->
+        <div id="flashcard-box" class="bg-white rounded-3xl shadow-xl overflow-hidden border-8 border-amber-400 p-6 md:p-8 flex flex-col items-center text-center space-y-6 relative min-h-[500px] justify-center animate-fade-in">
+          
+          <div class="absolute top-4 left-4 text-3xl select-none">✨</div>
+          <div class="absolute top-4 right-4 text-3xl select-none">⭐</div>
+
+          <!-- Yellow badge notification for terms missed in the quiz -->
+          <div id="card-warning-badge" class="hidden bg-yellow-100 text-yellow-800 border-2 border-yellow-400 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider animate-pulse">
+            ⚠️ Needs Review - Pay Attention!
+          </div>
+
+          <!-- Dynamic image container -->
+          <div id="card-image-holder" class="w-full max-w-[280px] aspect-square rounded-2xl bg-amber-50 overflow-hidden border-2 border-amber-200 flex items-center justify-center animate-fade-in"></div>
+
+          <!-- Terms in english with pronunciation -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-center gap-3">
+              <h2 id="card-term" class="kids-title text-4xl text-amber-600 tracking-wide uppercase">Mineral</h2>
+              <button onclick="speakCurrentCard()" class="bg-emerald-500 hover:bg-emerald-600 text-white p-3 rounded-full shadow-md bounce-hover border-b-4 border-emerald-700" title="Listen Word">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+              </button>
+            </div>
+            <!-- Spanish Helper translation text -->
+            <p id="card-translation" class="text-base font-bold text-slate-400 uppercase tracking-widest">[ Mineral ]</p>
+          </div>
+
+          <!-- English definition -->
+          <div class="bg-emerald-50 rounded-2xl p-4 max-w-lg w-full border border-emerald-100">
+            <p id="card-definition" class="text-slate-700 font-bold text-lg md:text-xl leading-relaxed">A nonliving solid found in nature.</p>
+          </div>
+
+          <p class="text-xs text-amber-600 font-extrabold tracking-widest uppercase">Tap "🔊 Word" to practice your English!</p>
+        </div>
+
+        <!-- Navigation keys -->
+        <div class="flex justify-between items-center mt-6">
+          <button onclick="prevCard()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-extrabold px-6 py-3 rounded-2xl border-2 border-amber-400 transition-all bounce-hover flex items-center gap-1">
+            ⬅️ Back
+          </button>
+          
+          <div class="flex gap-1 overflow-x-auto py-2" id="card-pips"></div>
+
+          <button onclick="nextCard()" id="btn-next-card" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3 rounded-2xl border-b-4 border-amber-700 shadow-md transition-all bounce-hover flex items-center gap-1">
+            Next ➡️
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- Screen 3: Quiz (Part 2) -->
+    <div id="screen-quiz" class="hidden space-y-6 animate-fade-in relative">
+      
+      <!-- Feedback encouragement Banner overlay -->
+      <div id="quiz-encouragement-banner" class="hidden absolute top-4 left-1/2 transform -translate-x-1/2 z-20 bg-yellow-400 text-slate-900 text-2xl font-black py-3 px-8 rounded-full shadow-2xl border-4 border-white animate-bounce">
+        🌟 AWESOME! 🌟
+      </div>
+
+      <!-- Quiz progress stats header -->
+      <div class="bg-white p-4 rounded-3xl shadow-md border-4 border-sky-400 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-sky-400 text-white p-2 rounded-2xl text-2xl animate-pulse">
+            🦖
+          </div>
+          <div>
+            <h3 class="kids-title text-xl text-sky-700">Dino Science Challenge</h3>
+            <p class="text-xs text-slate-500 font-bold">Answer all questions correctly!</p>
+          </div>
+        </div>
+
+        <!-- Progress bar container -->
+        <div class="w-full md:w-64 space-y-1">
+          <div class="flex justify-between text-xs font-bold text-sky-700">
+            <span id="quiz-question-counter">Question 1 of 15</span>
+            <span id="quiz-progress-percent">0%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden p-0.5 border border-slate-200">
+            <div id="quiz-progress-bar" class="bg-sky-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions content card -->
+      <div id="quiz-question-container-box" class="bg-white rounded-3xl shadow-xl overflow-hidden border-8 border-sky-400 p-6 md:p-8 space-y-6 transition-all duration-200">
+        
+        <!-- Main Question -->
+        <div class="text-center space-y-4">
+          <div class="inline-flex items-center gap-2 bg-yellow-100 text-yellow-800 font-black text-sm px-4 py-2 rounded-full border border-yellow-300 animate-pulse cursor-pointer" onclick="speakCurrentQuestion()">
+            <span>🔊 Reading Question... Tap to hear again!</span>
+          </div>
+
+          <h2 id="quiz-question-text" class="kids-title text-2xl md:text-3xl text-sky-600 leading-tight">
+            What is a nonliving solid found in nature?
+          </h2>
+        </div>
+
+        <!-- Supporting hint real photo -->
+        <div class="flex justify-center">
+          <div id="quiz-visual-box" class="w-48 h-48 bg-sky-50 rounded-2xl overflow-hidden border border-sky-100 flex items-center justify-center animate-fade-in"></div>
+        </div>
+
+        <!-- Option click targets -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="quiz-options-container"></div>
+
+      </div>
+
+    </div>
+
+
+    <!-- Screen 4: Quiz Score Results & Diploma Unlock -->
+    <div id="screen-results" class="hidden space-y-8 animate-fade-in max-w-2xl mx-auto">
+      
+      <div class="bg-white rounded-3xl p-8 shadow-xl text-center space-y-6 border-8 border-yellow-400 relative overflow-hidden">
+        
+        <div class="absolute -top-10 -left-10 text-6xl opacity-20 pointer-events-none select-none">🎉💥🎁</div>
+        <div class="absolute -top-10 -right-10 text-6xl opacity-20 pointer-events-none select-none">💥🎉✨</div>
+
+        <!-- Final visual badge -->
+        <div class="flex justify-center">
+          <div id="results-badge" class="w-36 h-36 rounded-full flex items-center justify-center text-6xl bg-yellow-100 border-4 border-yellow-400 shadow-lg animate-bounce">
+            🏆
+          </div>
+        </div>
+
+        <!-- Scores displays -->
+        <div class="space-y-2">
+          <h2 class="kids-title text-4xl text-slate-800">Your Science Score</h2>
+          <div class="inline-block bg-yellow-100 text-yellow-800 font-black text-5xl px-8 py-4 rounded-3xl border-4 border-yellow-400 tracking-wider">
+            <span id="results-score-value">0</span> / 100
+          </div>
+          <p id="results-message" class="text-lg font-bold text-slate-600 mt-2">Magnificent work, Earth explorer!</p>
+        </div>
+
+        <!-- Estado de conexión con Google Sheets -->
+        <div id="sheets-status-bar" class="p-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl text-xs font-bold text-emerald-800 flex items-center justify-center gap-2">
+          <span>📊 Google Sheets: Submitting result in background...</span>
+        </div>
+
+        <!-- Panel del diploma -->
+        <div id="results-diploma-section" class="bg-emerald-50 rounded-2xl p-5 border border-emerald-100 space-y-4">
+          <div class="flex justify-center">
+            <span class="text-4xl">📜</span>
+          </div>
+          <h3 class="kids-title text-xl text-emerald-700">DIPLOMA UNLOCKED!</h3>
+          <p class="text-sm font-bold text-slate-600">Congratulations, <span id="congrats-explorer-name" class="text-emerald-600 font-extrabold"></span>! Click below to claim your personalized scientific diploma!</p>
+          
+          <div class="max-w-md mx-auto space-y-3">
+            <input type="hidden" id="student-name-input" />
+            <button onclick="generateDiploma()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 rounded-xl border-b-4 border-emerald-700 shadow-md transition-all bounce-hover text-lg">
+              ✨ Print / View Diploma
+            </button>
+          </div>
+        </div>
+
+        <!-- Retake section si no alcanza el 80% -->
+        <div id="results-fail-section" class="hidden bg-rose-50 rounded-2xl p-5 border border-rose-100 space-y-3">
+          <h3 class="kids-title text-xl text-rose-700">Almost there!</h3>
+          <p class="text-sm font-bold text-slate-600">You need an 80% or more (at least 80 points) to unlock your certificate. Review the cards and try again!</p>
+        </div>
+
+        <!-- Controles de navegación de resultados -->
+        <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+          <button onclick="goToHome()" class="bg-slate-400 hover:bg-slate-500 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md border-b-4 border-slate-600 transition-all bounce-hover">
+            🏠 Main Menu
+          </button>
+          <button onclick="startFlashcards()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold px-6 py-3 rounded-2xl border-b-4 border-amber-400 transition-all bounce-hover">
+            📚 Review Cards
+          </button>
+          <button onclick="startQuiz()" class="bg-sky-400 hover:bg-sky-500 text-white font-extrabold px-6 py-3 rounded-2xl shadow-md border-b-4 border-sky-600 transition-all bounce-hover">
+            🔄 Retry Quiz
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- Screen 5: Printable Diploma View -->
+    <div id="screen-diploma" class="hidden space-y-8 animate-fade-in">
+      
+      <!-- Panel de herramientas de impresión -->
+      <div class="flex flex-wrap justify-between items-center bg-white p-4 rounded-2xl shadow-md border-2 border-emerald-400 gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <p class="text-sm font-bold text-slate-700">Your gorgeous diploma is ready. You can print it or save it as PDF!</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold px-5 py-2.5 rounded-xl border-b-4 border-emerald-700 shadow-md transition-all bounce-hover text-sm flex items-center gap-1">
+            🖨️ Print / Save PDF
+          </button>
+          <button onclick="goToHome()" class="bg-sky-400 hover:bg-sky-500 text-white font-extrabold px-5 py-2.5 rounded-xl border-b-4 border-sky-600 shadow-md transition-all bounce-hover text-sm">
+            🏠 Back to Home
+          </button>
+        </div>
+      </div>
+
+      <!-- Cuadro imprimible del Diploma -->
+      <div class="bg-white rounded-none md:rounded-[36px] shadow-2xl p-4 md:p-12 border-8 border-amber-400 max-w-4xl mx-auto relative overflow-hidden text-slate-800" id="print-diploma-sheet">
+        
+        <div class="border-4 border-double border-emerald-500 p-8 md:p-12 flex flex-col items-center text-center space-y-8 relative">
+          
+          <div class="absolute top-4 left-4 text-3xl opacity-40 select-none">🦕</div>
+          <div class="absolute top-4 right-4 text-3xl opacity-40 select-none">🌋</div>
+          <div class="absolute bottom-4 left-4 text-3xl opacity-40 select-none">🐾</div>
+          <div class="absolute bottom-4 right-4 text-3xl opacity-40 select-none">🔍</div>
+
+          <!-- Sello dorado superior -->
+          <div class="flex flex-col items-center space-y-2">
+            <div class="w-24 h-24 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-full border-4 border-amber-600 flex items-center justify-center shadow-lg relative">
+              <span class="text-4xl">🌟</span>
+              <!-- Ribbons -->
+              <div class="absolute -bottom-6 left-4 w-4 h-12 bg-amber-600 rounded-b-md transform -rotate-12 z-[-1]"></div>
+              <div class="absolute -bottom-6 right-4 w-4 h-12 bg-amber-600 rounded-b-md transform rotate-12 z-[-1]"></div>
+            </div>
+            <h1 class="kids-title text-emerald-600 text-4xl md:text-5xl tracking-widest mt-2 uppercase">Certificate of Excellence</h1>
+            <p class="text-xs font-black tracking-widest text-amber-600 uppercase">Granted by the Footprints Earth Science Lab</p>
+          </div>
+
+          <!-- Texto descriptivo central -->
+          <div class="space-y-4 max-w-2xl">
+            <p class="text-lg font-bold text-slate-500 tracking-wider">This certifies that our outstanding young science explorer</p>
+            
+            <!-- Posicionamiento dinámico del nombre -->
+            <div class="border-b-4 border-dashed border-emerald-400 py-2 mx-auto max-w-xl">
+              <h2 id="diploma-student-name" class="kids-title text-4xl md:text-5xl text-emerald-700 tracking-wide capitalize drop-shadow-sm">Scientific Explorer</h2>
+            </div>
+
+            <p class="text-lg font-bold text-slate-600 leading-relaxed max-w-xl mx-auto">
+              has successfully decoded all science concepts inside Chapter 6, demonstrating masterful expertise in <span class="text-amber-600 font-extrabold">Rocks, Soil, Weathering, Erosion, and Fossils</span>.
+            </p>
+          </div>
+
+          <!-- Sendero de huellas decorativo -->
+          <div class="flex space-x-8 opacity-40 my-2 select-none">
+            <span class="text-3xl transform -rotate-12">🐾</span>
+            <span class="text-3xl transform rotate-12 mt-2">🐾</span>
+            <span class="text-3xl transform -rotate-6 mt-4">🐾</span>
+            <span class="text-3xl transform rotate-6 mt-2">🐾</span>
+            <span class="text-3xl transform -rotate-12">🐾</span>
+          </div>
+
+          <!-- Pie del diploma - Firmas e instructor Milko Gonzales -->
+          <div class="w-full flex flex-col sm:flex-row justify-between items-end pt-12 gap-8 px-4">
+            <!-- Firma del creador -->
+            <div class="flex flex-col items-center space-y-1">
+              <div class="text-emerald-700 font-black text-lg italic border-b-2 border-slate-300 w-48 text-center pb-1">
+                Ing. Milko Gonzales C.
+              </div>
+              <span class="text-xs font-black text-slate-400 uppercase tracking-wider">Program Instructor</span>
+            </div>
+
+            <!-- Fecha de emisión -->
+            <div class="flex flex-col items-center space-y-1">
+              <div id="diploma-date" class="text-slate-700 font-bold border-b-2 border-slate-300 w-36 text-center pb-1">
+                May 2026
+              </div>
+              <span class="text-xs font-black text-slate-400 uppercase tracking-wider">Date Granted</span>
+            </div>
+
+            <!-- Estampa del laboratorio -->
+            <div class="flex flex-col items-center space-y-1">
+              <div class="kids-title text-emerald-600 text-lg tracking-widest border-b-2 border-slate-300 w-48 text-center pb-1">
+                🐾 Footprints Lab
+              </div>
+              <span class="text-xs font-black text-slate-400 uppercase tracking-wider">Official Stamp</span>
+            </div>
+          </div>
+
+        </div>
+
+        <style>
+          @media print {
+            body * {
+              visibility: hidden;
+            }
+            #print-diploma-sheet, #print-diploma-sheet * {
+              visibility: visible;
+            }
+            #print-diploma-sheet {
+              position: absolute;
+              left: 0;
+              top: 0;
+              width: 100%;
+              border: none !important;
+              box-shadow: none !important;
+              padding: 0 !important;
+            }
+          }
+        </style>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Footprint Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-6 border-t-4 border-amber-400">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+      <div>
+        <h4 class="kids-title text-amber-400 text-lg tracking-wide">Footprints Science Program</h4>
+        <p class="text-xs">Interactive Chapter 6 Learning Tool for kids aged 6 years old.</p>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-slate-300">By: Ing. Milko Gonzales C.</p>
+        <p class="text-xxs text-slate-500">Built with bright real images, voice support, and educational joy.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Web Speech & State Script Logic -->
+  <script>
+    // Sintetizador de audio para sonidos dinámicos del juego
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playBeep(freq, type, duration) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.type = type || 'sine';
+        osc.frequency.value = freq;
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.log("Audio context sound error.");
+      }
+    }
+
+    // Flag de bloqueo para evitar solapamientos críticos de voz al redirigir al niño
+    let isTransitionSpeechPlaying = false;
+    
+    // Almacena la referencia persistente de SpeechSynthesisUtterance contra el Garbage Collector
+    let activeUtterance = null;
+
+    function playSuccessSound() {
+      playBeep(440, 'triangle', 0.15);
+      setTimeout(() => playBeep(659, 'triangle', 0.15), 100);
+      setTimeout(() => playBeep(880, 'triangle', 0.3), 200);
+    }
+
+    // Sonidos de fallo
+    function playWrongSound() {
+      playBeep(220, 'sawtooth', 0.25);
+      setTimeout(() => playBeep(150, 'sawtooth', 0.35), 150);
+    }
+
+    function playUnlockSound() {
+      playBeep(523, 'sine', 0.12);
+      setTimeout(() => playBeep(659, 'sine', 0.12), 80);
+      setTimeout(() => playBeep(784, 'sine', 0.12), 160);
+      setTimeout(() => playBeep(1046, 'sine', 0.3), 240);
+    }
+
+    // LISTADO DE LOS 15 TÉRMINOS CON SUS IMÁGENES COMPARTIDAS EN POSTIMG
+    const vocabularyList = [
+      {
+        id: 1,
+        term: "Mineral",
+        translation: "[ Mineral ]",
+        definition: "A nonliving solid found in nature.",
+        imageUrl: "https://i.postimg.cc/7L6fNL9j/mineral.jpg",
+        description: "Real photo of minerals from the chapter"
+      },
+      {
+        id: 2,
+        term: "Rock",
+        translation: "[ Roca ]",
+        definition: "A solid made of one or more minerals.",
+        imageUrl: "https://i.postimg.cc/ZKMPN14f/rock.png",
+        description: "Real photo of rocks from chapter"
+      },
+      {
+        id: 3,
+        term: "Soil",
+        translation: "[ Suelo ]",
+        definition: "The loose material that covers Earth's surface.",
+        imageUrl: "https://i.postimg.cc/nzSfZFfR/soil.png",
+        description: "Real diagram photo of organic soil from chapter"
+      },
+      {
+        id: 4,
+        term: "Humus",
+        translation: "[ Humus ]",
+        definition: "Tiny bits of dead plants and animals in soil.",
+        imageUrl: "https://i.postimg.cc/Dy2LR7wZ/humus.png",
+        description: "Decomposing natural leaf mulch and organic dark compost humus soil illustration"
+      },
+      {
+        id: 5,
+        term: "Weathering",
+        translation: "[ Meteorización ]",
+        definition: "The wearing away and breaking apart of rock.",
+        imageUrl: "https://i.postimg.cc/BvtdpWKn/weathering.png",
+        description: "Real photo of cracked weathering rock from chapter"
+      },
+      {
+        id: 6,
+        term: "Erosion",
+        translation: "[ Erosión ]",
+        definition: "The carrying of weathered rock and soil away.",
+        imageUrl: "https://i.postimg.cc/SxtykfL1/erosion.jpg",
+        description: "Real photo of soil erosion"
+      },
+      {
+        id: 7,
+        term: "Gravity",
+        translation: "[ Gravedad ]",
+        definition: "A pull toward the center of Earth.",
+        imageUrl: "https://i.postimg.cc/sXsHLtQr/gravity.jpg",
+        description: "Real photo demonstrating gravity"
+      },
+      {
+        id: 8,
+        term: "Fossil",
+        translation: "[ Fósil ]",
+        definition: "The remains of a living thing from long ago.",
+        imageUrl: "https://i.postimg.cc/tgtX0Ggc/fossil.png",
+        description: "Real photo of fossil from chapter"
+      },
+      {
+        id: 9,
+        term: "Imprint",
+        translation: "[ Impronta ]",
+        definition: "A leaf shape or footprint pressed down in mud.",
+        imageUrl: "https://i.postimg.cc/dQmZvghS/Imprint.jpg",
+        description: "Leaf structure imprint from the chapter"
+      },
+      {
+        id: 10,
+        term: "Cast",
+        translation: "[ Vaciado o Molde ]",
+        definition: "Formed if mud or minerals fill an imprint.",
+        imageUrl: "https://i.postimg.cc/Hsrm3y1s/cast.jpg",
+        description: "Prehistoric cast shell fossil specimen from chapter"
+      },
+      {
+        id: 11,
+        term: "Natural Resource",
+        translation: "[ Recurso Natural ]",
+        definition: "Anything from nature that people can use.",
+        imageUrl: "https://i.postimg.cc/WzJ9qjCC/Natural-Resource.jpg",
+        description: "Natural resources representing forest, water, and wildlife"
+      },
+      {
+        id: 12,
+        term: "Sand",
+        translation: "[ Arena ]",
+        definition: "Soil with tiny, rough pieces of worn-down rock.",
+        imageUrl: "https://i.postimg.cc/05mFN0vC/sand.jpg",
+        description: "Close-up photo of natural sand soil"
+      },
+      {
+        id: 13,
+        term: "Clay",
+        translation: "[ Arcilla ]",
+        definition: "Soil with super tiny, sticky pieces that hold water.",
+        imageUrl: "https://i.postimg.cc/jdtgSVZd/clay.jpg",
+        description: "Moist red geological clay soil"
+      },
+      {
+        id: 14,
+        term: "Igneous Rock",
+        translation: "[ Roca Ígnea ]",
+        definition: "Rock formed when hot melted rock cools and hardens.",
+        imageUrl: "https://i.postimg.cc/7ZpSb0wY/igneous-rock.jpg",
+        description: "Igneous rock formed from volcanic action"
+      },
+      {
+        id: 15,
+        term: "Sedimentary Rock",
+        translation: "[ Roca Sedimentaria ]",
+        definition: "Rock formed from layers of squeezed sand and mud.",
+        imageUrl: "https://i.postimg.cc/qq5zSH7w/Sedimentary-Rock.jpg",
+        description: "Sedimentary rock showing visible layers"
+      }
+    ];
+
+    // Listado de frases motivadoras aleatorias en inglés
+    const encouragementPhrases = [
+      "Super Star!",
+      "Spectacular!",
+      "You are a Genius!",
+      "Awesome Job!",
+      "Marvelous!",
+      "Excellent Explorer!",
+      "Incredible!",
+      "Fantastic Science Power!"
+    ];
+
+    // Estados globales
+    let currentCardIndex = 0;
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let quizQuestions = [];
+    
+    // Conjunto de cartillas falladas para marcarlas con borde amarillo
+    let wrongAnswersSet = new Set();
+    
+    // Control del progreso de cartillas vistas
+    let viewedCards = new Set();
+    let quizUnlocked = false;
+    let explorerName = "Brilliant Science Explorer";
+
+    // Inicializar contadores del menú principal
+    document.getElementById('deck-size-badge').innerText = vocabularyList.length;
+    document.getElementById('quiz-size-badge').innerText = vocabularyList.length;
+
+    // Actualiza el nombre del explorer
+    function updateExplorerName(value) {
+      const name = value.trim();
+      explorerName = name || "Brilliant Science Explorer";
+      document.getElementById('student-name-input').value = explorerName;
+    }
+
+    // Gestor de visibilidad de pantallas
+    function showScreen(screenId) {
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-flashcards').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-diploma').classList.add('hidden');
+      
+      document.getElementById(screenId).classList.remove('hidden');
+      
+      // Detiene la voz activa solamente si no se está ejecutando la advertencia de re-aprendizaje
+      if ('speechSynthesis' in window && !isTransitionSpeechPlaying) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function goToHome() {
+      updateDashboardLockState();
+      showScreen('screen-home');
+    }
+
+    // Actualiza el cerrojo del examen en el menú principal
+    function updateDashboardLockState() {
+      const lockOverlay = document.getElementById('quiz-lock-overlay');
+      const cardContainer = document.getElementById('quiz-dashboard-card');
+      const progressText = document.getElementById('quiz-lock-progress-text');
+      
+      const totalRequired = vocabularyList.length;
+      const currentCount = viewedCards.size;
+      
+      progressText.innerText = `${currentCount}/${totalRequired}`;
+      
+      if (currentCount >= totalRequired) {
+        if (!quizUnlocked) {
+          quizUnlocked = true;
+          playUnlockSound();
+          confetti({
+            particleCount: 50,
+            spread: 60,
+            origin: { y: 0.8 }
+          });
+        }
+        lockOverlay.classList.add('hidden');
+        cardContainer.classList.add('cursor-pointer', 'hover:shadow-2xl', 'bounce-hover', 'border-sky-400/50', 'hover:border-sky-400');
+        cardContainer.classList.remove('border-slate-300');
+      } else {
+        quizUnlocked = false;
+        lockOverlay.classList.remove('hidden');
+        cardContainer.classList.remove('cursor-pointer', 'hover:shadow-2xl', 'bounce-hover', 'border-sky-400/50', 'hover:border-sky-400');
+        cardContainer.classList.add('border-slate-300');
+      }
+    }
+
+    // Valida y entra al examen interactivo
+    function tryStartQuiz() {
+      if (quizUnlocked) {
+        startQuiz();
+      } else {
+        playBeep(180, 'sine', 0.25);
+        speakText("Please read all 15 flashcards first to unlock the exam!");
+      }
+    }
+
+    // --- Part 1: Flashcards ---
+    function startFlashcards() {
+      currentCardIndex = 0;
+      viewedCards.add(vocabularyList[currentCardIndex].id);
+      
+      updateFlashcardUI();
+      showScreen('screen-flashcards');
+      
+      // Evita solapar el audio de la primera cartilla con la advertencia de re-aprendizaje activa
+      if (!isTransitionSpeechPlaying) {
+        setTimeout(() => {
+          speakCurrentCard();
+        }, 400);
+      }
+    }
+
+    function updateFlashcardUI() {
+      const card = vocabularyList[currentCardIndex];
+      viewedCards.add(card.id);
+      
+      // Colorea de amarillo brillante si la cartilla fue fallada en el Quiz
+      const flashcardBox = document.getElementById('flashcard-box');
+      const warningBadge = document.getElementById('card-warning-badge');
+      
+      if (wrongAnswersSet.has(card.id)) {
+        flashcardBox.classList.remove('border-amber-400');
+        flashcardBox.classList.add('border-yellow-400', 'bg-yellow-50/50');
+        warningBadge.classList.remove('hidden');
+      } else {
+        flashcardBox.classList.add('border-amber-400');
+        flashcardBox.classList.remove('border-yellow-400', 'bg-yellow-50/50');
+        warningBadge.classList.add('hidden');
+      }
+
+      document.getElementById('card-image-holder').innerHTML = `
+        <img src="${card.imageUrl}" 
+             alt="[Imagen de ${card.term}]" 
+             class="w-full h-full object-cover rounded-2xl shadow-inner border-2 border-amber-300"
+             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600';">
+      `;
+      
+      document.getElementById('card-term').innerText = card.term;
+      document.getElementById('card-translation').innerText = card.translation;
+      document.getElementById('card-definition').innerText = card.definition;
+      
+      document.getElementById('card-progress-text').innerText = `Card ${currentCardIndex + 1} of ${vocabularyList.length}`;
+      
+      const nextBtn = document.getElementById('btn-next-card');
+      if (currentCardIndex === vocabularyList.length - 1) {
+        nextBtn.innerHTML = "Finish 🏆";
+        nextBtn.classList.remove('bg-amber-400');
+        nextBtn.classList.add('bg-sky-400', 'text-white');
+      } else {
+        nextBtn.innerHTML = "Next ➡️";
+        nextBtn.classList.add('bg-amber-400');
+        nextBtn.classList.remove('bg-sky-400', 'text-white');
+      }
+
+      // Render de los puntos inferiores de progreso
+      const pipsContainer = document.getElementById('card-pips');
+      pipsContainer.innerHTML = '';
+      vocabularyList.forEach((v, idx) => {
+        const isViewed = viewedCards.has(v.id);
+        const isWrong = wrongAnswersSet.has(v.id);
+        const pip = document.createElement('div');
+        
+        let pipColorClass = 'bg-amber-200';
+        if (idx === currentCardIndex) {
+          pipColorClass = isWrong ? 'bg-yellow-500 scale-125 border border-yellow-600' : 'bg-amber-500 scale-125 border border-amber-600';
+        } else if (isWrong) {
+          pipColorClass = 'bg-yellow-300 border border-yellow-400';
+        } else if (isViewed) {
+          pipColorClass = 'bg-emerald-400';
+        }
+        
+        pip.className = `w-2.5 h-2.5 rounded-full flex-shrink-0 ${pipColorClass} transition-all`;
+        pipsContainer.appendChild(pip);
+      });
+    }
+
+    function nextCard() {
+      playBeep(523, 'sine', 0.1);
+      if (currentCardIndex < vocabularyList.length - 1) {
+        currentCardIndex++;
+        viewedCards.add(vocabularyList[currentCardIndex].id);
+        updateFlashcardUI();
+        speakCurrentCard();
+      } else {
+        // MODIFIED: Directly open the quiz once cards are fully reviewed
+        updateDashboardLockState();
+        startQuiz();
+        speakText("Awesome! You completed all vocabulary lessons. Let's start the quiz!");
+      }
+    }
+
+    function prevCard() {
+      playBeep(392, 'sine', 0.1);
+      if (currentCardIndex > 0) {
+        currentCardIndex--;
+        updateFlashcardUI();
+        speakCurrentCard();
+      }
+    }
+
+    // Pronunciación de voz
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        if (!isTransitionSpeechPlaying) {
+          window.speechSynthesis.cancel();
+        }
+        activeUtterance = new SpeechSynthesisUtterance(text);
+        activeUtterance.lang = 'en-US';
+        activeUtterance.rate = 0.85; 
+        window.speechSynthesis.speak(activeUtterance);
+      }
+    }
+
+    function speakCurrentCard() {
+      const card = vocabularyList[currentCardIndex];
+      speakText(`${card.term}... ${card.definition}`);
+    }
+
+    function testSpeech() {
+      speakText("Welcome to Footprints! Let's explore Earth resources!");
+    }
+
+
+    // --- Part 2: Quiz Logic ---
+    function generateQuizQuestions() {
+      return vocabularyList.map((item) => {
+        const fillers = vocabularyList
+          .filter(v => v.id !== item.id)
+          .map(v => v.term);
+        
+        const selectedFillers = fillers.sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [item.term, ...selectedFillers].sort(() => 0.5 - Math.random());
+        
+        return {
+          id: item.id,
+          questionText: `What is ${item.definition.toLowerCase()}`,
+          correctAnswer: item.term,
+          options: options,
+          imageUrl: item.imageUrl
+        };
+      });
+    }
+
+
+    // 1. EL PUNTO DE CONEXIÓN EXACTO SOLICITADO
+    const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbyAq9DVA2ee7Vtge9vND5PeucQposM_rYbup_nkP4DSvBxAkYmVBDcSeM3FefSy1g9x/exec";
+
+    /**
+     * 2, 3 y 4. EL DISPARADOR, PREPARACIÓN Y ENVÍO INTEGRADO EXACTO
+     * Esta función se llama cuando el usuario confirma su nombre para el diploma o finaliza el quiz.
+     */
+    function saveResultsToExcel(userName, scorePercentage) {
+        const statusBar = document.getElementById('sheets-status-bar');
+        if (statusBar) {
+            statusBar.className = "p-3 bg-yellow-50 border-2 border-yellow-300 rounded-2xl text-xs font-bold text-yellow-800 flex items-center justify-center gap-2 animate-pulse";
+            statusBar.innerHTML = "<span>⏳ Saving results to results2026 database...</span>";
+        }
+
+        // 3. PREPARACIÓN DEL PAQUETE DE DATOS EXACTO
+        const data = {
+            name: userName,                     // Nombre capturado del input de texto
+            grade: "2nd Rocks, Soils and Fossils", // Identificador fijo de la lección
+            testResult: scorePercentage,        // Ejemplo: "100%"
+            date: new Date().toLocaleString()     // Estampa de tiempo local del sistema
+        };
+
+        // 4. EL ENVÍO MEDIANTE FETCH EXACTO
+        fetch(ENDPOINT_URL, {
+            method: 'POST',     
+            mode: 'no-cors',     // Evita bloqueos de seguridad de tipo Cross-Origin
+            headers: { 
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify(data) // Serialización del objeto a texto plano para el envío
+        })
+        .then(() => {
+            console.log("Datos enviados correctamente a resultados2026");
+            if (statusBar) {
+                statusBar.className = "p-3 bg-emerald-50 border-2 border-emerald-300 rounded-2xl text-xs font-bold text-emerald-800 text-center";
+                statusBar.innerHTML = "<span>✅ Results saved successfully to results2026 sheets!</span>";
+            }
+        })
+        .catch(err => {
+            console.error("Error en la conexión con el script:", err);
+            if (statusBar) {
+                statusBar.className = "p-3 bg-rose-50 border-2 border-rose-300 rounded-2xl text-xs font-bold text-rose-800 text-center";
+                statusBar.innerHTML = "<span>❌ Connection error. Couldn't save to Google Sheets.</span>";
+            }
+        });
+    }
+
+
+    function startQuiz() {
+      quizQuestions = generateQuizQuestions();
+      currentQuestionIndex = 0;
+      score = 0;
+      wrongAnswersSet.clear(); 
+      showScreen('screen-quiz');
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      
+      document.getElementById('quiz-question-counter').innerText = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}`;
+      const pct = Math.round((currentQuestionIndex / quizQuestions.length) * 100);
+      document.getElementById('quiz-progress-percent').innerText = `${pct}%`;
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+      
+      document.getElementById('quiz-question-text').innerText = q.questionText;
+      
+      document.getElementById('quiz-visual-box').innerHTML = `
+        <img src="${q.imageUrl}" 
+             alt="[Imagen de ${q.correctAnswer}]" 
+             class="w-full h-full object-cover rounded-2xl shadow-inner border-2 border-sky-300"
+             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600';">
+      `;
+      
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.innerText = option;
+        btn.className = "bg-white hover:bg-sky-50 text-slate-800 font-extrabold text-lg md:text-xl py-4 px-6 rounded-2xl border-4 border-slate-200 hover:border-sky-400 shadow-md hover:shadow-lg transition-all duration-200 text-center";
+        btn.onclick = () => selectAnswer(option, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      document.getElementById('quiz-encouragement-banner').classList.add('hidden');
+      document.getElementById('quiz-question-container-box').classList.remove('animate-shake', 'border-rose-500', 'bg-rose-50');
+      document.getElementById('quiz-question-container-box').classList.add('border-sky-400');
+
+      setTimeout(() => {
+        speakCurrentQuestion();
+      }, 400);
+    }
+
+    function speakCurrentQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      speakText(q.questionText);
+    }
+
+    // Confetti
+    function spawnSweetConfetti() {
+      confetti({
+        particleCount: 120,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+    }
+
+    function selectAnswer(chosenOption, buttonElement) {
+      const q = quizQuestions[currentQuestionIndex];
+      const isCorrect = (chosenOption === q.correctAnswer);
+      
+      const containerBox = document.getElementById('quiz-question-container-box');
+      const allButtons = document.getElementById('quiz-options-container').querySelectorAll('button');
+      
+      allButtons.forEach(btn => btn.disabled = true);
+
+      if (isCorrect) {
+        score += Math.round(100 / quizQuestions.length);
+        
+        buttonElement.classList.remove('border-slate-200');
+        buttonElement.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-800', 'scale-105');
+        
+        const randPhrase = encouragementPhrases[Math.floor(Math.random() * encouragementPhrases.length)];
+        const banner = document.getElementById('quiz-encouragement-banner');
+        banner.innerText = `🌟 ${randPhrase} 🌟`;
+        banner.classList.remove('hidden');
+        
+        spawnSweetConfetti();
+        playSuccessSound();
+        speakText(randPhrase);
+        
+      } else {
+        // Registra el error para resaltar la cartilla en amarillo
+        wrongAnswersSet.add(q.id);
+
+        buttonElement.classList.remove('border-slate-200');
+        buttonElement.classList.add('border-rose-400', 'bg-rose-100', 'text-rose-800');
+        
+        const redFlash = document.getElementById('red-flash-overlay');
+        redFlash.classList.add('flash-red-active');
+        setTimeout(() => {
+          redFlash.classList.remove('flash-red-active');
+        }, 500);
+
+        containerBox.classList.remove('border-sky-400');
+        containerBox.classList.add('animate-shake', 'border-rose-500', 'bg-rose-50');
+        
+        allButtons.forEach(btn => {
+          if (btn.innerText === q.correctAnswer) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+          }
+        });
+
+        playWrongSound();
+        speakText("Oops! Try again next time!");
+      }
+
+      setTimeout(() => {
+        if (currentQuestionIndex < quizQuestions.length - 1) {
+          currentQuestionIndex++;
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      }, 2000);
+    }
+
+    // --- Part 3: Score & Diploma Unlock ---
+    function showResults() {
+      if (score > 100) score = 100;
+      
+      // REDIRECTS TO LESSONS REVIEW IF SCORE IS BELOW 80% (score < 80)
+      if (score < 80) {
+        isTransitionSpeechPlaying = true;
+        
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          activeUtterance = new SpeechSynthesisUtterance("Please be more careful and review these definitions carefully!");
+          activeUtterance.lang = 'en-US';
+          activeUtterance.rate = 0.82;
+          
+          activeUtterance.onend = function() {
+            isTransitionSpeechPlaying = false; 
+            startFlashcards(); 
+          };
+          
+          activeUtterance.onerror = function(event) {
+            console.log("SpeechSynthesis error: ", event);
+            isTransitionSpeechPlaying = false; 
+            startFlashcards(); 
+          };
+          
+          window.speechSynthesis.speak(activeUtterance);
+        } else {
+          startFlashcards();
+        }
+        return; 
+      }
+
+      // Normal process if score is 80% or more
+      showScreen('screen-results');
+      document.getElementById('results-score-value').innerText = score;
+      
+      const badge = document.getElementById('results-badge');
+      const msg = document.getElementById('results-message');
+      const passSec = document.getElementById('results-diploma-section');
+      const failSec = document.getElementById('results-fail-section');
+
+      // Autofills hidden student name input to satisfy legacy variables
+      document.getElementById('student-name-input').value = explorerName;
+      
+      // NEW: Update congrats panel with already registered name
+      const congratsSpan = document.getElementById('congrats-explorer-name');
+      if (congratsSpan) {
+        congratsSpan.innerText = explorerName;
+      }
+
+      badge.innerText = "🏆";
+      badge.className = "w-36 h-36 rounded-full flex items-center justify-center text-6xl bg-yellow-100 border-4 border-yellow-400 shadow-lg animate-bounce";
+      msg.innerText = "Fantastic Job, Science Hero! You passed with high honors!";
+      passSec.classList.remove('hidden');
+      failSec.classList.add('hidden');
+      
+      const end = Date.now() + (3 * 1000);
+      (function frame() {
+        confetti({
+          particleCount: 2,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 }
+        });
+        confetti({
+          particleCount: 2,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 }
+        });
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+
+      speakText(`Fantastic Job Science Hero! You scored ${score} points! Enter your name below to unlock your custom certificate.`);
+      
+      // Auto save on score render
+      saveResultsToExcel(explorerName, score + "%");
+    }
+
+    function generateDiploma() {
+      const nameInput = document.getElementById('student-name-input').value.trim();
+      const finalName = nameInput || explorerName || "Brilliant Science Explorer";
+      
+      document.getElementById('diploma-student-name').innerText = finalName;
+      
+      const dateObj = new Date();
+      const options = { month: 'long', year: 'numeric' };
+      document.getElementById('diploma-date').innerText = dateObj.toLocaleDateString('en-US', options);
+
+      showScreen('screen-diploma');
+      playSuccessSound();
+      
+      confetti({
+        particleCount: 200,
+        spread: 100,
+        origin: { y: 0.6 }
+      });
+
+      speakText(`Congratulations ${finalName}! Here is your scientific explorer certificate.`);
+
+      // Re-trigger sheet save if student changes their name to be printed on the diploma
+      saveResultsToExcel(finalName, score + "%");
+    }
+
+    // Al cargar la ventana
+    window.onload = function() {
+      updateDashboardLockState();
+      showScreen('screen-home');
+
+      // Escuchador global para la combinación de teclas Ctrl + U / Cmd + U
+      window.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'u') {
+          e.preventDefault(); // Evita la acción predeterminada del navegador (Ver código fuente)
+          generateDiploma();  // Llama directamente a la entrega del diploma
+        }
+      });
+    }
+  </script>
+</body>
+</html>
